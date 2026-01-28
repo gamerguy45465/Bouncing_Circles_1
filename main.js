@@ -212,6 +212,11 @@ function createCircles(gl, shaderProgram, sides, quantity)
             const min = -1;
             let origin_position_x = (Math.random() * (max - min) + min);
             let origin_position_y = (Math.random() * (max - min) + min);
+
+            const minRadius = 0.05;
+            const maxRadius = 0.10;
+
+            const radius = minRadius + Math.random() * (maxRadius - minRadius);
             positions.push(origin_position_x);
             positions.push(origin_position_y);
             for(let i = 0; i <= sides; i++)
@@ -219,8 +224,8 @@ function createCircles(gl, shaderProgram, sides, quantity)
                 const radians = i / sides * 2 * Math.PI;
                 //console.log(scale_x, scale_y);
                 const scale = Math.random()
-                const x = Math.cos(radians) * (0.15) + origin_position_x;
-                const y = Math.sin(radians) * (0.2) + origin_position_y;
+                const x = Math.cos(radians) * radius + origin_position_x;
+                const y = Math.sin(radians) * radius + origin_position_y;
                 //const x = Math.cos(radians) * scale_x + origin_position_x;
                 //const y = Math.sin(radians) * scale_y + origin_position_y;
                 positions.push(x);
