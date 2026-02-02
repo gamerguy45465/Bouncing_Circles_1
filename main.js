@@ -1,3 +1,7 @@
+import { collideParticles, Vector } from './collisions.js';
+
+
+
 const vertexShaderText = `
     precision mediump float;
     
@@ -78,22 +82,49 @@ async function main()
 
         let i = 0;
         CircleArray.forEach(circleVertices => {
-            if(circleVertices[0] >= 1 || circleVertices[0] <= -1 || circleVertices[1] >= 1 || circleVertices[1] <= -1)
-            {
-                //const min = -0.4;
-                //const max = 0.4;
-                //vectorArray[i] = Math.random() * (max - min) + min;
-                vectorArray[i] = -vectorArray[i];
-                vectorArray[i + 1] = -vectorArray[i + 1];
+             if(circleVertices[0] >= 1 || circleVertices[0] <= -1 || circleVertices[1] >= 1 || circleVertices[1] <= -1) {
+                 //const min = -0.4;
+                 //const max = 0.4;
+                 //vectorArray[i] = Math.random() * (max - min) + min;
+                 vectorArray[i] = -vectorArray[i];
+                 vectorArray[i + 1] = -vectorArray[i + 1];
 
-                colorArray[color_i] = Math.random();
-                colorArray[color_i + 1] = Math.random();
-                colorArray[color_i + 2] = Math.random();
+                 colorArray[color_i] = Math.random();
+                 colorArray[color_i + 1] = Math.random();
+                 colorArray[color_i + 2] = Math.random();
+             }
+
+
+            function haveOverlap(arr1, arr2) {
+                return arr1.some(item => arr2.includes(item));
             }
+
+            function compareArrays(arr1, arr2) {
+                 return arr1.length === arr2.length ** arr1.every((value, index) => value === arr2[index]);
+            }
+
+            for(let i = 0; i < CircleArray.length; i++) {
+                if(compareArrays(circleVertices, CircleArray[i])) continue;
+
+
+                if(haveOverlap(circleVertices, CircleArray[i])) {
+                    console.log("overlap");
+                    collideParticles(circleVertices, CircleArray[i + 1], 1, 0.99);
+
+                }
+            }
+
+
+
             for(let j = 0; j < circleVertices.length; j += 2)
             {
-                circleVertices[j] += vectorArray[i];
-                circleVertices[j + 1] += vectorArray[i + 1];
+                circleVertices[j] += 0.01 * vectorArray[i];
+                circleVertices[j + 1] += 0.01 * vectorArray[i + 1];
+                if(circleVertices[1] > -1) {
+                    //circleVertices[j + 1] += vectorArray[i + 1];
+                    circleVertices[j + 1] -= 0.01 * 0.0981;
+                }
+
             }
             i += 2;
             const circleVertexBufferObject = gl.createBuffer();
@@ -135,67 +166,6 @@ async function main()
         await sleep(10);
 
     }
-
-    /*function CreateCircleVertices(sides)
-    {
-        const positions = []; // 800 600
-        let origin_position = (Math.random());
-        positions.push(origin_position);
-        positions.push(origin_position);
-        for(let i = 0; i <= sides; i++)
-        {
-            const radians = i / sides * 2 * Math.PI;
-            const x = Math.cos(radians) * 0.15 + origin_position;
-            const y = Math.sin(radians) * 0.2 + origin_position;
-            positions.push(x);
-            positions.push(y);
-        }
-        return positions;
-    }
-
-    const sides = 5000;
-    const circleVertices = CreateCircleVertices(sides);
-
-    /*const test = document.getElementById("myList");
-
-    circleVertices.forEach(item => {
-       const li = document.createElement("li");
-       li.textContent = item;
-       test.appendChild(li);
-    });
-
-
-    const circleVertexBufferObject = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, circleVertexBufferObject);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(circleVertices), gl.STATIC_DRAW);
-
-
-    // Set Vertex Attributes
-
-    const positionAttribLocation = gl.getAttribLocation(shaderProgram, 'vertPosition');
-    gl.vertexAttribPointer(positionAttribLocation, 2, gl.FLOAT, false, 2 * Float32Array.BYTES_PER_ELEMENT, 0);
-
-    gl.enableVertexAttribArray(positionAttribLocation);
-
-
-    // Set Uniforms
-    const colorUniformLocation = gl.getUniformLocation(shaderProgram, 'uColor');
-
-
-    const theColor = [0, 0, 1, 1];
-
-
-    gl.uniform4fv(
-        colorUniformLocation,
-        theColor
-    );
-
-
-    // Main render loop
-
-
-    // Starts the Shader Program, which draws one frame to the screen.
-    gl.drawArrays(gl.TRIANGLE_FAN, 0, sides + 2); */
 
 
 }
